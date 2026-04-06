@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battlecard — TrainerCentral vs Thinkific</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  :root {
+    --bg: #0B0D18;
+    --surface: #13161F;
+    --surface2: #1A1E2B;
+    --surface3: #222638;
+    --border: rgba(255,255,255,0.07);
+    --border-active: rgba(255,255,255,0.18);
+    --text: #E8EAF0;
+    --muted: #6B7080;
+    --dim: #3D4155;
+    --accent: #6533FF;
+    --accent-soft: rgba(101,51,255,0.12);
+    --accent-mid: rgba(101,51,255,0.3);
+    --green: #22C55E;
+    --green-soft: rgba(34,197,94,0.10);
+    --red: #EF4444;
+    --red-soft: rgba(239,68,68,0.10);
+    --amber: #F59E0B;
+    --amber-soft: rgba(245,158,11,0.10);
+    --tc: #22C55E;
+    --th: #A78BFA;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  html { font-size: 15px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* LAYOUT */
+  .wrap { max-width: 880px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-left {}
+  .bc-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .5rem;
+  }
+  .bc-title {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    line-height: 1.2;
+    margin-bottom: .6rem;
+  }
+  .bc-title .vs { color: var(--dim); margin: 0 .4rem; }
+  .bc-title .tc-name { color: var(--tc); }
+  .bc-title .th-name { color: var(--th); }
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .badge-internal { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+  .badge-updated { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .5rem;
+    flex-shrink: 0;
+  }
+  .score-block {
+    display: flex;
+    gap: 1.5rem;
+  }
+  .score-item {
+    text-align: center;
+  }
+  .score-num {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .score-num.win { color: var(--green); }
+  .score-num.lose { color: var(--red); }
+  .score-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* QUICK INTEL BAR */
+  .intel-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1.75rem;
+  }
+  .intel-item {
+    background: var(--surface);
+    padding: .85rem 1rem;
+  }
+  .intel-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .35rem;
+  }
+  .intel-val {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .intel-val.warn { color: var(--amber); }
+  .intel-val.good { color: var(--green); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: .65rem 1.1rem;
+    cursor: pointer;
+    color: var(--muted);
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s;
+    margin-bottom: -1px;
+  }
+  .tab:hover:not(.active) { color: var(--text); }
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  /* PANELS */
+  .panel { display: none; padding: 1.5rem 0; }
+  .panel.active { display: block; }
+
+  /* SHARED COMPONENTS */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .75rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: .6rem;
+  }
+  .card.win { border-color: rgba(34,197,94,0.2); }
+  .card.win .card-title { color: var(--green); }
+  .card.lose { border-color: rgba(239,68,68,0.15); }
+  .card.lose .card-title { color: var(--red); }
+  .card.neutral .card-title { color: var(--muted); }
+  .card.accent { border-color: rgba(101,51,255,0.25); background: var(--accent-soft); }
+  .card.accent .card-title { color: #A78BFA; }
+
+  ul.items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+  }
+  ul.items li {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #C4C8D8;
+    padding-left: 1.1rem;
+    position: relative;
+  }
+  ul.items li::before {
+    content: attr(data-bullet);
+    position: absolute;
+    left: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  ul.items.win li::before { content: '↑'; color: var(--green); }
+  ul.items.lose li::before { content: '↓'; color: var(--red); }
+  ul.items.neutral li::before { content: '→'; color: var(--muted); }
+  ul.items.check li::before { content: '✓'; color: var(--green); }
+
+  /* SNAPSHOT */
+  .snapshot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+  .th-profile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.1rem;
+  }
+  .th-profile-head {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--th);
+    margin-bottom: .5rem;
+  }
+  .th-profile p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #C4C8D8;
+    margin-bottom: .5rem;
+  }
+  .th-profile p:last-child { margin-bottom: 0; }
+
+  .stat-row {
+    display: flex;
+    gap: .75rem;
+    margin-top: .75rem;
+    flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--surface2);
+    border-radius: 5px;
+    padding: .35rem .7rem;
+  }
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .stat-desc {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* OBJECTION HANDLER */
+  .obj-list { display: flex; flex-direction: column; gap: .75rem; }
+  .obj-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .obj-card:hover { border-color: var(--border-active); }
+  .obj-card.open { border-color: rgba(101,51,255,0.3); }
+  .obj-trigger {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .85rem 1.1rem;
+  }
+  .obj-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    flex-shrink: 0;
+    width: 1.5rem;
+  }
+  .obj-q {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.4;
+  }
+  .obj-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .tag-flip { background: rgba(34,197,94,0.12); color: var(--green); }
+  .tag-reframe { background: rgba(101,51,255,0.12); color: #A78BFA; }
+  .tag-ack { background: rgba(245,158,11,0.12); color: var(--amber); }
+  .obj-arrow {
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: transform .2s;
+  }
+  .obj-card.open .obj-arrow { transform: rotate(90deg); }
+  .obj-body {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 1rem 1.1rem 1rem 3rem;
+  }
+  .obj-card.open .obj-body { display: block; }
+  .obj-script {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #C4C8D8;
+    margin-bottom: .75rem;
+  }
+  .obj-script strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .obj-script em {
+    color: #A78BFA;
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--accent-soft);
+    padding: 0 4px;
+    border-radius: 3px;
+  }
+  .obj-note {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    border-left: 2px solid var(--dim);
+    padding-left: .75rem;
+    line-height: 1.5;
+  }
+
+  /* LANDMINES */
+  .mine-list { display: flex; flex-direction: column; gap: .75rem; }
+  .mine {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .9rem 1.1rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1rem;
+  }
+  .mine-q {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.45;
+    margin-bottom: .35rem;
+  }
+  .mine-why {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .mine-gap {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: .6rem .8rem;
+    align-self: start;
+  }
+  .mine-gap-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .25rem;
+  }
+  .mine-gap-val {
+    font-size: 12px;
+    color: var(--amber);
+    line-height: 1.4;
+  }
+
+  /* PRICING */
+  .price-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+  .price-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface);
+    padding: .7rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .price-table td {
+    padding: .65rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: #C4C8D8;
+    vertical-align: top;
+  }
+  .price-table tr:last-child td { border-bottom: none; }
+  .price-table tr:nth-child(even) td { background: var(--surface); }
+  .price-table td.tc { color: var(--green); font-weight: 500; }
+  .price-table td.th { color: #A78BFA; }
+  .price-table td.save { color: var(--amber); font-family: var(--mono); font-size: 12px; }
+
+  /* FEATURE COMPARE */
+  .feat-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+  .feat-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface);
+    padding: .7rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .feat-table th:last-child, .feat-table th:nth-child(2) { text-align: center; }
+  .feat-table td {
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: #C4C8D8;
+    vertical-align: middle;
+  }
+  .feat-table tr:last-child td { border-bottom: none; }
+  .feat-table tr:nth-child(even) td { background: var(--surface); }
+  .feat-table td.center { text-align: center; }
+  .yes { color: var(--green); font-weight: 600; font-family: var(--mono); font-size: 14px; }
+  .no { color: var(--red); font-family: var(--mono); font-size: 14px; }
+  .partial { color: var(--amber); font-family: var(--mono); font-size: 11px; }
+  .feat-note { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: block; }
+
+  /* PROOF */
+  .proof-block {
+    background: var(--surface);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .proof-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: .5rem;
+  }
+  .proof-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text);
+    font-style: italic;
+    margin-bottom: .5rem;
+  }
+  .proof-src {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .two-col, .three-col { grid-template-columns: 1fr; }
+    .snapshot-grid { grid-template-columns: 1fr; }
+    .intel-bar { grid-template-columns: 1fr 1fr; }
+    .mine { grid-template-columns: 1fr; }
+    .header { flex-direction: column; }
+    .header-right { align-items: flex-start; }
+    .score-block { gap: 1rem; }
+    html { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <div class="bc-eyebrow">Internal Battlecard · Competitive Enablement</div>
+      <div class="bc-title">
+        <span class="tc-name">TrainerCentral</span>
+        <span class="vs">vs</span>
+        <span class="th-name">Thinkific</span>
+      </div>
+      <div class="header-meta">
+        <span class="badge badge-internal">🔒 Internal only</span>
+        <span class="badge badge-updated">Updated Apr 2026</span>
+        <span class="badge badge-updated">G2 · Reddit · Landing page intel</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="score-block">
+        <div class="score-item">
+          <div class="score-num win">7</div>
+          <div class="score-label">Win signals</div>
+        </div>
+        <div class="score-item">
+          <div class="score-num lose">3</div>
+          <div class="score-label">Lose signals</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK INTEL BAR -->
+  <div class="intel-bar">
+    <div class="intel-item">
+      <div class="intel-label">Thinkific G2 Rating</div>
+      <div class="intel-val warn">4.5 / 5 · 393 reviews</div>
+    </div>
+    <div class="intel-item">
+      <div class="intel-label">Thinkific Trustpilot</div>
+      <div class="intel-val warn">2.7 / 5 — use carefully</div>
+    </div>
+    <div class="intel-item">
+      <div class="intel-label">TC Starter vs TH Basic</div>
+      <div class="intel-val good">Save 54% · $36 → $16.67/mo</div>
+    </div>
+    <div class="intel-item">
+      <div class="intel-label">Biggest Thinkific gap</div>
+      <div class="intel-val warn">No built-in live classroom</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(this,'snapshot')">Snapshot</button>
+    <button class="tab" onclick="switchTab(this,'winlose')">Win / Lose</button>
+    <button class="tab" onclick="switchTab(this,'features')">Feature Compare</button>
+    <button class="tab" onclick="switchTab(this,'objections')">Objections</button>
+    <button class="tab" onclick="switchTab(this,'landmines')">Landmines</button>
+    <button class="tab" onclick="switchTab(this,'pricing')">Pricing</button>
+  </div>
+
+  <!-- PANEL: SNAPSHOT -->
+  <div class="panel active" id="panel-snapshot">
+    <div class="section-label">Competitor profile</div>
+    <div class="snapshot-grid">
+      <div class="th-profile">
+        <div class="th-profile-head">Who Thinkific is</div>
+        <p>Canadian LMS platform built in 2012 for solo course creators, coaches, and small online course businesses. Strong G2 brand. Widely mentioned on Reddit, YouTube, and eLearning forums as a "starting point" LMS.</p>
+        <p>Designed for creator-learner model — not multi-team or B2B org deployments. Hits friction hard at scale and in regulated/compliance use cases.</p>
+        <div class="stat-row">
+          <div class="stat"><div class="stat-val">393</div><div class="stat-desc">G2 reviews</div></div>
+          <div class="stat"><div class="stat-val">4.5★</div><div class="stat-desc">G2 avg</div></div>
+          <div class="stat"><div class="stat-val">~65%</div><div class="stat-desc">small-biz users</div></div>
+        </div>
+      </div>
+      <div class="th-profile">
+        <div class="th-profile-head" style="color:var(--muted)">Who buys Thinkific</div>
+        <p><strong style="color:var(--text)">Solo creators and coaches</strong> — happiest segment (4.3+ avg). Love it for fast launch, no-code, and clean student UX.</p>
+        <p><strong style="color:var(--text)">Mid-market L&D (50–1000)</strong> — satisfied but vocal. Hit limits in reporting, user roles, and API. 3.9 avg.</p>
+        <p><strong style="color:var(--text)">Enterprise (1000+)</strong> — very few reviews. Used for external partner/customer training only. SCORM and SSO gaps.</p>
+      </div>
+    </div>
+
+    <div class="section-label">Thinkific's real weaknesses (from G2 organic reviews)</div>
+    <div class="three-col">
+      <div class="card lose">
+        <div class="card-title">Feature gates</div>
+        <ul class="items lose">
+          <li>Certs only from Pro plan up</li>
+          <li>Bulk import gated to higher tiers</li>
+          <li>Analytics depth locked behind Plus</li>
+          <li>SCORM only on Enterprise</li>
+        </ul>
+      </div>
+      <div class="card lose">
+        <div class="card-title">Live training gap</div>
+        <ul class="items lose">
+          <li>No built-in live classroom — needs Zoom separately</li>
+          <li>Separate billing, logins, recordings stored elsewhere</li>
+          <li>Live quizzes and polls need third-party tools</li>
+        </ul>
+      </div>
+      <div class="card lose">
+        <div class="card-title">B2B / role management</div>
+        <ul class="items lose">
+          <li>Granting admin for basic tasks exposes financial data</li>
+          <li>"Hide financial data" checkbox called "practically useless"</li>
+          <li>2.5/5 avg rating for multi-team B2B use case</li>
+        </ul>
+      </div>
+    </div>
+    <div class="three-col" style="margin-top:1rem">
+      <div class="card lose">
+        <div class="card-title">Support + reliability</div>
+        <ul class="items lose">
+          <li>9+ month unresolved bugs reported in organic reviews</li>
+          <li>Phone support only on highest plans</li>
+          <li>CSM only on Plus tier</li>
+        </ul>
+      </div>
+      <div class="card lose">
+        <div class="card-title">Payment + global reach</div>
+        <ul class="items lose">
+          <li>Only 3 gateways: Stripe, PayPal, Thinkific Payments</li>
+          <li>No country-wise pricing flexibility</li>
+          <li>Purchase order and tax issues reported</li>
+        </ul>
+      </div>
+      <div class="card neutral">
+        <div class="card-title">Slow product movement</div>
+        <ul class="items neutral">
+          <li>Community feature unchanged for 3 years (G2)</li>
+          <li>Reddit: "raising prices yearly without improving the product"</li>
+          <li>SCORM support still promised, not delivered</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: WIN / LOSE -->
+  <div class="panel" id="panel-winlose">
+    <div class="section-label">When we win</div>
+    <div class="two-col" style="margin-bottom:1.25rem">
+      <div class="card win">
+        <div class="card-title">Strong win conditions</div>
+        <ul class="items win">
+          <li><strong>Live training is core to the business</strong> — workshops, bootcamps, cohort classes. They're paying extra for Zoom or losing functionality.</li>
+          <li><strong>Global seller needing multiple payment methods</strong> — country-wise pricing with purchase-power parity, 15+ gateways (Stripe, Razorpay, PayPal, Paytm, Mercado Pago, GoCardless and more) vs Thinkific's 3.</li>
+          <li><strong>Compliance or certification programs</strong> — they need branded certs on every plan, not as an upgrade.</li>
+          <li><strong>Cost-sensitive buyers</strong> — price comparison alone closes deals. Up to 54% cheaper at Starter level.</li>
+          <li><strong>Teams wanting white-label mobile app</strong> — iOS + Android with full branding, no separate licensing.</li>
+          <li><strong>Multi-trainer setups</strong> — Professional scales from 3 to 7+ trainer seats without architecture breaking down.</li>
+          <li><strong>Regulated industries (security-conscious)</strong> — ISO 27001, SOC 2 Type II, ENS Spain, SAML SSO, field-level encryption, MFA, and 256-bit AES encryption. Full compliance page available.</li>
+        </ul>
+      </div>
+      <div class="card lose">
+        <div class="card-title">When we lose — be honest</div>
+        <ul class="items lose">
+          <li><strong>SCORM-heavy workflows</strong> — instructional designers building with Articulate Storyline or complex SCORM packages. Thinkific (Plus/Enterprise) handles this; we don't prioritize it.</li>
+          <li><strong>Deep Salesforce or HubSpot native integration</strong> — Thinkific has direct Salesforce integration that L&D teams rely on. We can work around it; it's not native.</li>
+          <li><strong>Affiliate marketing</strong> — Thinkific has a built-in affiliate program. TC does not. If that's a core revenue channel, we lose this one cleanly.</li>
+        </ul>
+        <div style="margin-top:.75rem; padding:.7rem .85rem; background:var(--surface2); border-radius:6px;">
+          <div style="font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem">Why honesty wins here</div>
+          <div style="font-size:12.5px;color:#C4C8D8;line-height:1.5">Reps who admit our gaps build more trust than reps who paper over them. When you're honest about what we lose, prospects believe everything you say we win.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Deal profile signals</div>
+    <div class="three-col">
+      <div class="card accent">
+        <div class="card-title">Hot signal — pursue</div>
+        <ul class="items check">
+          <li>Mentions Zoom costs or Zoom fatigue</li>
+          <li>Selling courses in multiple countries</li>
+          <li>Frustrated with paywalled features</li>
+          <li>On Thinkific Basic/Start, growing fast</li>
+        </ul>
+      </div>
+      <div class="card neutral">
+        <div class="card-title">Warm — worth exploring</div>
+        <ul class="items neutral">
+          <li>Building compliance or cert programs</li>
+          <li>Team of 2+ trainers needing to collaborate</li>
+          <li>L&D in regulated industry (health, finance, legal)</li>
+          <li>Wants phone support without paying Thinkific's Plus rates</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:rgba(239,68,68,0.15)">
+        <div class="card-title" style="color:var(--muted)">Watch — may not win</div>
+        <ul class="items" style="color:#C4C8D8">
+          <li style="padding-left:1.1rem;position:relative"><span style="position:absolute;left:0;color:var(--red)">·</span>IDs who need SCORM packaging</li>
+          <li style="padding-left:1.1rem;position:relative"><span style="position:absolute;left:0;color:var(--red)">·</span>Teams heavily using Salesforce CRM for LMS automation</li>
+          <li style="padding-left:1.1rem;position:relative"><span style="position:absolute;left:0;color:var(--red)">·</span>Creator-only (no team, no live, no compliance) — Thinkific may suit them fine</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: FEATURES -->
+  <div class="panel" id="panel-features">
+    <div class="section-label">Head-to-head feature comparison</div>
+    <table class="feat-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th style="text-align:center">TrainerCentral</th>
+          <th style="text-align:center">Thinkific</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Built-in live classroom</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">All paid plans · Starter: 50 participants · Professional: 100 participants · breakout rooms, whiteboard, polls, HD recording, guest trainer</span></td>
+          <td class="center"><span class="no">✗</span><br><span class="feat-note">No native integration. Requires Zoom or third-party, separate billing.</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>Transaction fees</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">Zero on every plan</span></td>
+          <td class="center"><span class="partial">Partial</span><br><span class="feat-note">None on paid plans (Thinkific Payments). Reddit: "transaction fees sneak back in on lower tiers."</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>Course completion certs</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">All paid plans · QR code + LinkedIn share</span></td>
+          <td class="center"><span class="partial">Pro+ only</span><br><span class="feat-note">Basic and Start plans don't include certs</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>Bulk learner import</strong></td>
+          <td class="center"><span class="partial">Professional only</span><br><span class="feat-note">Bulk invitation on Professional plan. Starter uses manual or individual enrolment.</span></td>
+          <td class="center"><span class="partial">Higher tiers</span><br><span class="feat-note">Gated on Basic plan</span></td>
+          <td style="color:var(--amber);font-size:12.5px">Both gated</td>
+        </tr>
+        <tr>
+          <td><strong>Phone support</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">All paid plans (Classic) · Toll-free · 8hrs Mon–Fri · Live chat: 24hrs Mon–Fri</span></td>
+          <td class="center"><span class="no">✗</span><br><span class="feat-note">Email/ticket only on standard plans. CSM only on Plus tier.</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>Onboarding support</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">15 days included on all paid plans (Classic). 45 days on Premium.</span></td>
+          <td class="center"><span class="no">✗</span><br><span class="feat-note">Paid or Plus-only</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>Payment gateways</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">15+ gateways incl. Stripe, Razorpay, PayPal, Paytm, Mercado Pago, Instamojo, GoCardless, Zoho Pay + more · country-wise pricing</span></td>
+          <td class="center"><span class="partial">3</span><br><span class="feat-note">Stripe, PayPal, Thinkific Payments</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>Live quizzes and polls</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">Built into live classroom</span></td>
+          <td class="center"><span class="no">✗</span><br><span class="feat-note">Requires third-party tool</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>White-label mobile app</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">iOS + Android · custom branding</span></td>
+          <td class="center"><span class="partial">Higher tier</span><br><span class="feat-note">App requires upgrade · forces login every session</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>Security certifications</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">ISO 27001, 27701, 27017, 27018, ISO 9001, SOC 2 Type II, ENS Spain · 256-bit AES encryption · SAML SSO (beta) · MFA · Field-level encryption</span></td>
+          <td class="center"><span class="partial">Basic only</span><br><span class="feat-note">Standard security, no published multi-cert stack</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+        <tr>
+          <td><strong>Multilingual platform</strong></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">17 languages: English, French, German, Spanish, Portuguese, Italian, Japanese, Chinese, Korean, Russian, Dutch, Tamil, Thai, Malay, Vietnamese, Hindi, Indonesian</span></td>
+          <td class="center"><span class="partial">Limited</span><br><span class="feat-note">Separate site per language required · no content copy across sites</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">Beta · on Professional</span></td>
+          <td class="center"><span class="partial">Plus only</span><br><span class="feat-note">Enterprise plan feature</span></td>
+          <td style="color:var(--green);font-size:12.5px">TC advantage</td>
+        </tr>
+
+        <tr>
+          <td><strong>SCORM support</strong></td>
+          <td class="center"><span class="no">✗</span><br><span class="feat-note">Not a primary focus</span></td>
+          <td class="center"><span class="partial">Plus/Enterprise</span><br><span class="feat-note">SCORM only on higher tiers. Reddit: still promised, not consistently delivered.</span></td>
+          <td style="color:var(--red);font-size:12.5px">Thinkific edge</td>
+        </tr>
+        <tr>
+          <td><strong>Affiliate marketing</strong></td>
+          <td class="center"><span class="no">✗</span><br><span class="feat-note">Not available</span></td>
+          <td class="center"><span class="yes">✓</span><br><span class="feat-note">Built-in affiliate program</span></td>
+          <td style="color:var(--red);font-size:12.5px">Thinkific edge</td>
+        </tr>
+        <tr>
+          <td><strong>Salesforce integration</strong></td>
+          <td class="center"><span class="partial">Via Zoho</span><br><span class="feat-note">Native Zoho CRM. Salesforce via Zapier/API.</span></td>
+          <td class="center"><span class="yes">Direct</span><br><span class="feat-note">Native Salesforce integration</span></td>
+          <td style="color:var(--red);font-size:12.5px">Thinkific edge</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="proof-block">
+      <div class="proof-label">Switch quote from G2 research</div>
+      <div class="proof-text">"As a first-time course seller, TrainerCentral strikes a perfect balance with essential features and advanced options like drip content and live sessions. After researching Thinkific, LearnWorlds, and Teachable, TrainerCentral stood out for my online course."</div>
+      <div class="proof-src">— Valerie Dryden, Leadership Trainer, USA</div>
+    </div>
+  </div>
+
+  <!-- PANEL: OBJECTIONS -->
+  <div class="panel" id="panel-objections">
+    <div class="section-label">Objection handlers — verbatim talk tracks</div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:1.25rem">Click each to expand the script. These are real objections from sales calls, not hypotheticals.</p>
+
+    <div class="obj-list">
+      <!-- 1 -->
+      <div class="obj-card" onclick="toggleObj(this)">
+        <div class="obj-trigger">
+          <span class="obj-num">01</span>
+          <span class="obj-q">"We already have Zoom. We're fine with that setup."</span>
+          <span class="obj-tag tag-reframe">Reframe</span>
+          <span class="obj-arrow">▶</span>
+        </div>
+        <div class="obj-body">
+          <div class="obj-script">
+            "That makes sense — most teams piece it together that way. Quick question though: when you finish a session, where do the recordings go? And when your learner completes a course plus a live session, are those completion records in one place or two?"
+            <br><br>
+            <strong>Listen for the answer.</strong> Then: "What we hear pretty often is that the split setup creates admin overhead that grows as the team grows — two subscriptions, two support contacts, recordings stored somewhere separate from the learner record. With TC, the live classroom, recordings, and learner progress all sit inside the same platform. That's not a feature pitch — it's just fewer moving parts. Worth seeing how it compares to your current setup?"
+          </div>
+          <div class="obj-note">Don't dismiss Zoom. They've invested in it. The angle is overhead and learner record fragmentation, not "Zoom is bad."</div>
+        </div>
+      </div>
+
+      <!-- 2 -->
+      <div class="obj-card" onclick="toggleObj(this)">
+        <div class="obj-trigger">
+          <span class="obj-num">02</span>
+          <span class="obj-q">"Thinkific is more established. It's the safe choice."</span>
+          <span class="obj-tag tag-flip">Flip</span>
+          <span class="obj-arrow">▶</span>
+        </div>
+        <div class="obj-body">
+          <div class="obj-script">
+            "They've been around since 2012, so the brand is real. But let me give you a different frame on 'safe.' A platform built by a company that also owns CRM, HR, and ERP tools and has been in enterprise software for 30+ years — that's a different kind of safe. TrainerCentral is built by Zoho. Your data, billing, and support don't sit with a venture-backed startup; they sit inside a $1B+ software company that isn't burning VC to grow. That's the stability story."
+          </div>
+          <div class="obj-note">Zoho's ownership is an underused card. Use it especially with enterprise buyers or IT procurement who ask about longevity.</div>
+        </div>
+      </div>
+
+      <!-- 3 -->
+      <div class="obj-card" onclick="toggleObj(this)">
+        <div class="obj-trigger">
+          <span class="obj-num">03</span>
+          <span class="obj-q">"Thinkific is cheaper — or we're already on a plan."</span>
+          <span class="obj-tag tag-flip">Flip</span>
+          <span class="obj-arrow">▶</span>
+        </div>
+        <div class="obj-body">
+          <div class="obj-script">
+            "Let's do the real math together. What plan are you on? <em>[Listen]</em>"
+            <br><br>
+            <strong>If Basic ($36/mo):</strong> "So you're at $36 just for the LMS. Do you currently use Zoom for live sessions?" <em>[If yes]</em> "That's another $15–20/mo minimum on top. And are certs something you issue? <em>[If yes]</em> That's the Pro plan — they move you up to $74/mo. On TrainerCentral Starter, you get the live classroom, certs, and everything included at $16.67/mo billed annually. The actual comparison is $36+ vs $16.67."
+            <br><br>
+            <strong>If Start ($74/mo):</strong> "Our Professional plan at $41.67/mo has a built-in live classroom for 100 participants, which you're presumably paying separately for. That's a 44% saving before we even talk features."
+          </div>
+          <div class="obj-note">Always anchor to total cost, not plan price. Thinkific's headline price hides Zoom + cert tier upgrades. The math always favors us — just build it together.</div>
+        </div>
+      </div>
+
+      <!-- 4 -->
+      <div class="obj-card" onclick="toggleObj(this)">
+        <div class="obj-trigger">
+          <span class="obj-num">04</span>
+          <span class="obj-q">"We don't want the hassle of switching platforms."</span>
+          <span class="obj-tag tag-ack">Acknowledge</span>
+          <span class="obj-arrow">▶</span>
+        </div>
+        <div class="obj-body">
+          <div class="obj-script">
+            "That's a completely fair concern — platform migrations are painful and we've heard that directly from people who've done it. So here's how we try to remove the risk: 15-day free trial, every feature unlocked, no credit card. We'll run your actual courses and your actual learner flow inside TC during that window, so you're not deciding based on a demo — you're deciding based on your own content and workflow."
+            <br><br>
+            "What we also do is include 15 days of onboarding support on every paid plan — a real person walking you through setup, not a knowledge base article. And phone support is included on Classic (all paid plans), toll-free, Monday through Friday."
+          </div>
+          <div class="obj-note">The 15-day trial + onboarding support is the strongest risk-reversal combination. Lead with the trial, follow with the onboarding detail.</div>
+        </div>
+      </div>
+
+      <!-- 5 -->
+      <div class="obj-card" onclick="toggleObj(this)">
+        <div class="obj-trigger">
+          <span class="obj-num">05</span>
+          <span class="obj-q">"Thinkific has a bigger ecosystem — more integrations."</span>
+          <span class="obj-tag tag-reframe">Reframe</span>
+          <span class="obj-arrow">▶</span>
+        </div>
+        <div class="obj-body">
+          <div class="obj-script">
+            "Fair. They do have a wider third-party integration list. The question I'd ask is: what integrations does your team actually use daily? <em>[Listen]</em>"
+            <br><br>
+            "What we've found is that most training teams need three to five integrations at most — CRM, payment gateway, email, maybe SSO. We cover all of those natively or through Zapier, and because we're part of Zoho, anyone already in Zoho CRM, Zoho Books, or Zoho People gets a native connection that Thinkific can't match. The only place we genuinely trail is Salesforce-native — we're Zapier or API for that. Is Salesforce a core part of your workflow?"
+          </div>
+          <div class="obj-note">Don't fight the ecosystem claim head-on. Narrow the frame to what they actually use. Zoho-native is the counter-play for Zoho shops.</div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="obj-card" onclick="toggleObj(this)">
+        <div class="obj-trigger">
+          <span class="obj-num">06</span>
+          <span class="obj-q">"Actually, we just switched to Thinkific from you / from another platform."</span>
+          <span class="obj-tag tag-ack">Acknowledge</span>
+          <span class="obj-arrow">▶</span>
+        </div>
+        <div class="obj-body">
+          <div class="obj-script">
+            "That's fair — we'd love to know what drove the switch. Was it a specific feature gap, pricing, something with support?"
+            <br><br>
+            <strong>Listen and don't get defensive.</strong> Then: "I ask because sometimes teams move for one thing — say, affiliate marketing or a specific integration — and then run into other friction six months in. We're not asking you to switch back today. But if the live classroom cost or the feature gates start adding up, we're worth another look. And we have a 15-day trial whenever that time comes."
+          </div>
+          <div class="obj-note">This is a recovery play, not a close. Plant the seed. Don't challenge their decision. Let the invoice or friction bring them back.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: LANDMINES -->
+  <div class="panel" id="panel-landmines">
+    <div class="section-label">Discovery questions — surface their gaps without naming us</div>
+    <p style="font-size:12.5px;color:var(--muted);margin-bottom:1.25rem">These are questions to ask early. They don't mention TrainerCentral. They let the prospect identify their own pain.</p>
+
+    <div class="mine-list">
+      <div class="mine">
+        <div>
+          <div class="mine-q">"When you run live training sessions, what tool do you use? Is that subscription bundled with your LMS or separate?"</div>
+          <div class="mine-why">If they say Zoom, they're paying twice and probably switching tabs for recordings. The problem already exists — you're just mapping it.</div>
+        </div>
+        <div class="mine-gap">
+          <div class="mine-gap-label">Gap it surfaces</div>
+          <div class="mine-gap-val">No built-in live classroom (biggest Thinkific gap)</div>
+        </div>
+      </div>
+
+      <div class="mine">
+        <div>
+          <div class="mine-q">"Do you issue completion certificates? Which plan are you on currently?"</div>
+          <div class="mine-why">If they're on Thinkific Basic or Start and issuing certs, they're either on the wrong plan or doing workarounds. Both are painful.</div>
+        </div>
+        <div class="mine-gap">
+          <div class="mine-gap-label">Gap it surfaces</div>
+          <div class="mine-gap-val">Certs gated to Pro plan on Thinkific</div>
+        </div>
+      </div>
+
+      <div class="mine">
+        <div>
+          <div class="mine-q">"When a learner completes a course and a live session, where does that data live? Is it all in one place?"</div>
+          <div class="mine-why">Forces them to articulate the record-fragmentation problem themselves. Much more powerful than you explaining it.</div>
+        </div>
+        <div class="mine-gap">
+          <div class="mine-gap-label">Gap it surfaces</div>
+          <div class="mine-gap-val">Split learner record across LMS + Zoom</div>
+        </div>
+      </div>
+
+      <div class="mine">
+        <div>
+          <div class="mine-q">"Are you selling to learners in multiple countries? How do you handle local currencies or regional payment methods?"</div>
+          <div class="mine-why">If yes, they're either forcing USD on everyone or cobbling together payment workarounds. Neither is sustainable.</div>
+        </div>
+        <div class="mine-gap">
+          <div class="mine-gap-label">Gap it surfaces</div>
+          <div class="mine-gap-val">Thinkific limited to 3 gateways, no country-wise pricing</div>
+        </div>
+      </div>
+
+      <div class="mine">
+        <div>
+          <div class="mine-q">"If someone on your team needed urgent help with your LMS right now, what's the fastest way they'd get it — and is phone support included on your current plan?"</div>
+          <div class="mine-why">Surfaces whether they have phone access or email-only. TC includes phone (toll-free) on all paid plans. Thinkific's phone/CSM is Plus-tier only.</div>
+        </div>
+        <div class="mine-gap">
+          <div class="mine-gap-label">Gap it surfaces</div>
+          <div class="mine-gap-val">Thinkific: email/ticket only on standard plans. Phone only on Plus tier.</div>
+        </div>
+      </div>
+
+      <div class="mine">
+        <div>
+          <div class="mine-q">"When you have multiple trainers running different programs, how do you control what each trainer can see — especially billing or enrollment data?"</div>
+          <div class="mine-why">This is Thinkific's #1 G2 complaint from B2B buyers. Admin role exposes all financial data. If they have a multi-trainer setup, this lands hard.</div>
+        </div>
+        <div class="mine-gap">
+          <div class="mine-gap-label">Gap it surfaces</div>
+          <div class="mine-gap-val">Broken role architecture — 2.5/5 G2 rating for B2B multi-team use</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL: PRICING -->
+  <div class="panel" id="panel-pricing">
+    <div class="section-label">Plan-by-plan comparison</div>
+    <table class="price-table">
+      <thead>
+        <tr>
+          <th>Plan comparison</th>
+          <th>TrainerCentral</th>
+          <th>Thinkific</th>
+          <th>Annual saving</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Entry paid</strong><br><span style="font-size:12px;color:var(--muted)">Starter vs Basic</span></td>
+          <td class="tc">$16.67/mo (billed annually)<br><span style="font-size:12px;color:var(--muted)">Unlimited courses, learners, certs, live classroom (50 participants), 15+ gateways, phone support (toll-free), 15-day onboarding included</span></td>
+          <td class="th">$36/mo<br><span style="font-size:12px;color:var(--muted)">No certs, no live classroom, email support only</span></td>
+          <td class="save">54% cheaper<br><span style="font-size:11px;color:var(--muted)">~$231/yr saved</span></td>
+        </tr>
+        <tr>
+          <td><strong>Mid-tier</strong><br><span style="font-size:12px;color:var(--muted)">Professional vs Start</span></td>
+          <td class="tc">$41.67/mo (billed annually)<br><span style="font-size:12px;color:var(--muted)">3 trainer licenses base, 100 live participants, AI features, custom domain, SAML SSO, analytics</span></td>
+          <td class="th">$74/mo<br><span style="font-size:12px;color:var(--muted)">Certs included from this tier. Live still needs Zoom separately.</span></td>
+          <td class="save">44% cheaper<br><span style="font-size:11px;color:var(--muted)">~$388/yr saved</span></td>
+        </tr>
+        <tr>
+          <td><strong>Free plan</strong></td>
+          <td class="tc">Yes — 3 courses, 10 active learners. No credit card.</td>
+          <td class="th">Yes — limited features. Was unlimited students but plan changed (Reddit feedback).</td>
+          <td class="save">—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-label">How to run the pricing conversation</div>
+    <div class="two-col">
+      <div class="card accent">
+        <div class="card-title">The total cost frame</div>
+        <ul class="items check">
+          <li><strong>Never compare plan price to plan price.</strong> Always ask what they're currently paying for Zoom separately. Add that to Thinkific's plan cost.</li>
+          <li><strong>Find out which plan they need</strong> — not which plan they're on. If they need certs, they need Thinkific Pro ($74). If they need live, they need Zoom on top.</li>
+          <li><strong>Run the math together.</strong> "So your real cost is $74 + $20 Zoom = $94/mo. Our Professional plan is $41.67. That's $629/yr back."</li>
+          <li><strong>Mention the 15-day trial.</strong> No card. Every feature unlocked. Let them see the actual product, not a demo.</li>
+        </ul>
+      </div>
+      <div class="card neutral">
+        <div class="card-title">If they push back on price</div>
+        <ul class="items neutral">
+          <li>"The plan cost is one number. The real question is what you're paying across all tools to replicate what we do in one."</li>
+          <li>"What's the cost of one delayed session because Zoom had an issue and you had to troubleshoot between platforms?"</li>
+          <li>"If your total switch saves $400/yr and you get phone support, 15-day onboarding, and a 15-day free trial with every feature unlocked — what's the risk that makes it not worth trying?"</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="proof-block" style="margin-top:1.25rem">
+      <div class="proof-label">Reddit signal — pricing frustration</div>
+      <div class="proof-text">"I feel like when I was with both Thinkific and Teachable, they just kept raising prices yearly without really improving the product."</div>
+      <div class="proof-src">— r/onlinecourses, verified user (organic review, 2026)</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(el, panelId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('panel-' + panelId).classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function toggleObj(card) {
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.obj-card.open').forEach(c => c.classList.remove('open'));
+    if (!isOpen) card.classList.add('open');
+  }
+</script>
+</body>
+</html>
